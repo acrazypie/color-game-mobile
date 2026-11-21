@@ -20,6 +20,7 @@ npm ci
 | `npm run ios` | sync + open Xcode (macOS only) |
 | `WEB_DIR=../color-game npm run sync` | build from a local, unpushed web checkout |
 | `PREVIEW=ios npm run build` | app UI in a desktop browser with a fake Capacitor (`python3 -m http.server -d www`); run `npm run build` again before syncing |
+| `npm run assets` | regenerate all icons and splash screens from `web/icons/favicon.svg` |
 
 Update the game: `git submodule update --remote web && git add web && git commit`.
 
@@ -27,10 +28,12 @@ Update the game: `git submodule update --remote web && git add web && git commit
 
 - `web/` — the game (submodule, public repo)
 - `scripts/build-web.mjs` — the copy step (no bundler); ships `index.html`, `css/`, `js/`, `lang/`, `fonts/`, `icons/` only
+- `scripts/make-assets.mjs` — renders `web/icons/favicon.svg` into `assets/` (icon, adaptive layers, light/dark splash) for `capacitor-assets`
 - `scripts/preview-stub.js` — fake Capacitor for `PREVIEW` builds
 - `native/bridge.js` — storage (Preferences, `window.ColorStorage`), haptics (`window.ColorNative`), pause on background, Android back button, status bar, splash
 - `native/app.css` — app-only CSS (no selection/callout/overscroll, safe areas), scoped to `html[data-platform="ios|android"]`
 - `android/app/src/main/java/com/egenesio/colorgame/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
+- `android/app/src/main/res/drawable*/splash_mark.xml` — Android 12+ system splash icon (vector, light/dark); edit by hand if the favicon changes
 - `docs/IOS-TODO.md` — what's needed to build and test on iOS
 - `android/`, `ios/` — generated native projects (committed)
 
