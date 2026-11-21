@@ -28,7 +28,18 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - `web/` — the game (submodule, public repo)
 - `scripts/build-web.mjs` — the copy step (no bundler); ships `index.html`, `css/`, `js/`, `lang/`, `fonts/`, `icons/` only
 - `scripts/preview-stub.js` — fake Capacitor for `PREVIEW` builds
+- `native/bridge.js` — storage (Preferences, `window.ColorStorage`), haptics (`window.ColorNative`), pause on background, Android back button, status bar, splash
+- `native/app.css` — app-only CSS (no selection/callout/overscroll, safe areas), scoped to `html[data-platform="ios|android"]`
+- `android/app/src/main/java/com/egenesio/colorgame/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
+- `docs/IOS-TODO.md` — what's needed to build and test on iOS
 - `android/`, `ios/` — generated native projects (committed)
+
+## App behaviour
+
+- Saved values (theme, language, best score) live in Preferences, mirrored to localStorage; existing localStorage is migrated on first launch.
+- Going to the background pauses a running game through the game's own pause path (tiles hidden, time kept).
+- Android back: closes the language menu → pauses a running game → from paused / game over goes to the start screen → exits from the start screen.
+- Haptics: light tap on a correct tile, error on a wrong one, ticks in the last 10 s (stronger in the last 3), warning when time runs out, success on a new best.
 
 ## Android without Android Studio
 

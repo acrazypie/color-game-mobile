@@ -1,0 +1,87 @@
+/* app.css — app-only styles, injected by scripts/build-web.mjs after
+   css/style.css. Everything is scoped to html[data-platform="ios"|"android"],
+   so it can never affect the website (which has data-platform="web"). */
+
+/* ═══ BASICS ═════════════════════════════════════════════════════════ */
+
+html[data-platform="ios"],
+html[data-platform="android"] {
+    /* safe areas; --preview-* only exist in the desktop preview build */
+    --st: max(env(safe-area-inset-top), var(--preview-top, 0px));
+    --sb: max(env(safe-area-inset-bottom), var(--preview-bottom, 0px));
+    --sl: env(safe-area-inset-left, 0px);
+    --sr: env(safe-area-inset-right, 0px);
+    /* no rubber-band / glow when scrolling past the edges */
+    overscroll-behavior: none;
+    /* no grey flash when tapping */
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-platform="ios"] body,
+html[data-platform="android"] body {
+    overscroll-behavior: none;
+    /* no text selection or long-press callout (copy / look up / share) */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* ...except where typing or copying is expected */
+html[data-platform] input,
+html[data-platform] textarea,
+html[data-platform] [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* images and links shouldn't be draggable or open a preview */
+html[data-platform="ios"] img,
+html[data-platform="ios"] a,
+html[data-platform="android"] img,
+html[data-platform="android"] a {
+    -webkit-user-drag: none;
+}
+
+/* no hover lift stuck after a tap */
+html[data-platform="ios"] .btn:hover,
+html[data-platform="android"] .btn:hover {
+    transform: none;
+}
+
+/* ═══ SAFE AREAS ═════════════════════════════════════════════════════ */
+
+/* nav: grows by the status bar / notch, content stays below it */
+html[data-platform="ios"] .nav,
+html[data-platform="android"] .nav {
+    height: calc(var(--nav-h) + var(--st));
+    padding-top: var(--st);
+    padding-left: calc(var(--pad) + var(--sl));
+    padding-right: calc(var(--pad) + var(--sr));
+}
+
+html[data-platform="ios"] .game,
+html[data-platform="android"] .game {
+    padding-top: calc(var(--nav-h) + var(--st) + 2.5rem);
+    padding-left: calc(var(--pad) + var(--sl));
+    padding-right: calc(var(--pad) + var(--sr));
+}
+
+/* footer: clear of the home indicator / gesture bar */
+html[data-platform="ios"] footer,
+html[data-platform="android"] footer {
+    padding-bottom: calc(2rem + var(--sb));
+    padding-left: calc(var(--pad) + var(--sl));
+    padding-right: calc(var(--pad) + var(--sr));
+}
+
+/* the board is sized to fit the screen; take the system bars out too */
+html[data-platform="ios"] #game-screen,
+html[data-platform="android"] #game-screen {
+    width: min(100%, max(280px, calc(100svh - 380px - var(--st) - var(--sb))));
+}
+@media (min-width: 768px) {
+    html[data-platform="ios"] #game-screen,
+    html[data-platform="android"] #game-screen {
+        width: min(100%, max(280px, calc(100svh - 330px - var(--st) - var(--sb))));
+    }
+}
