@@ -55,8 +55,12 @@ if (hasNative('bridge.js')) {
 if (hasNative('app.css')) {
   inject('href="/css/style.css" />', '\n        <link rel="stylesheet" href="/native/app.css" />', 'after');
 }
-if (hasNative('ui.js')) {
-  inject('<script src="/js/theme.js" defer></script>', '\n        <script src="/native/ui.js" defer></script>', 'after');
+// strings.js, sounds.js and ui.js (app-only UI) run after theme.js, i.e. after
+// the game's own script.js, so window.ColorGame and the game's elements exist
+const uiScripts = ['strings.js', 'sounds.js', 'ui.js'].filter(hasNative);
+if (uiScripts.length) {
+  const tags = uiScripts.map((f) => `\n        <script src="/native/${f}" defer></script>`).join('');
+  inject('<script src="/js/theme.js" defer></script>', tags, 'after');
 }
 
 // PREVIEW=ios|android: fake Capacitor so the app UI can be checked in a

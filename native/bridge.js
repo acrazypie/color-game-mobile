@@ -135,11 +135,8 @@
     }
     var justWrong = false;
     var pendingOver = null;
-    window.ColorNative = {
-        hapticsEnabled: hapticsEnabled,
-        setHapticsEnabled: function (on) {
-            window.ColorStorage.setItem(HAPTICS_KEY, on ? '1' : '0');
-        },
+    var nativeHooks = {
+        start: function () {},
         correct: function () {
             haptic(function (h) { return h.impact({ style: 'LIGHT' }); });
         },
@@ -169,6 +166,22 @@
             haptic(function (h) { return h.notification({ type: 'SUCCESS' }); });
         },
     };
+
+    // Every hook is also re-sent as a "color:hook" DOM event, so the app-only
+    // UI (native/ui.js) and sounds (native/sounds.js) can follow the game.
+    window.ColorNative = {
+        hapticsEnabled: hapticsEnabled,
+        setHapticsEnabled: function (on) {
+            window.ColorStorage.setItem(HAPTICS_KEY, on ? '1' : '0');
+        },
+    };
+    Object.keys(nativeHooks).forEach(function (name) {
+        window.ColorNative[name] = function () {
+            var args = Array.prototype.slice.call(arguments);
+            nativeHooks[name].apply(null, args);
+            document.dispatchEvent(new CustomEvent('color:hook', { detail: { name: name, args: args } }));
+        };
+    });
 
     // -----------------------------------------------------------------
     // Backgrounding: reuse the game's own "tab hidden" path, which pauses
@@ -202,11 +215,14 @@
 
     // -----------------------------------------------------------------
     // Android back button:
+    //   Settings or a picker open → close it
     //   language menu open → close it
     //   playing → pause;  paused / game over → start screen
     //   start screen → exit
     // -----------------------------------------------------------------
     onApp('backButton', function () {
+        // Settings / pickers from native/ui.js close first
+        if (window.ColorAppUI && window.ColorAppUI.back()) return;
         var menu = document.getElementById('lang-menu');
         if (menu && menu.classList.contains('show')) {
             menu.classList.remove('show');

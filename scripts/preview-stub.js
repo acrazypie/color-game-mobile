@@ -28,6 +28,7 @@
                 notification: function (o) { console.log('[haptic] notification', o.type); return ok(); },
             },
             StatusBar: { setStyle: function () { return ok(); } },
+            Share: { share: function (o) { console.log('[share]', o.text); return ok({}); } },
             SplashScreen: { hide: function () { return ok(); } },
             App: {
                 addListener: function (e, fn) { (listeners[e] = listeners[e] || []).push(fn); return ok({ remove: function () {} }); },
