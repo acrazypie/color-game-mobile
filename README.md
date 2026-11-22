@@ -18,6 +18,7 @@ npm ci
 | `npm run sync` | build + `cap sync` (copies into the native projects) |
 | `npm run android` | sync + open Android Studio |
 | `npm run ios` | sync + open Xcode (macOS only) |
+| `npm run ios:xtool` | build and install on a USB iPhone from Linux with xtool (`docs/IOS-XTOOL.md`); `ios:xtool:prep` only prepares the files |
 | `WEB_DIR=../color-game npm run sync` | build from a local, unpushed web checkout |
 | `PREVIEW=ios npm run build` | app UI in a desktop browser with a fake Capacitor (`python3 -m http.server -d www`); run `npm run build` again before syncing |
 | `npm run assets` | regenerate all icons and splash screens from `web/icons/favicon.svg` |
@@ -38,6 +39,8 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - `android/app/src/main/java/com/egenesio/colorgame/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
 - `android/app/src/main/res/drawable*/splash_mark.xml` — Android 12+ system splash icon (vector, light/dark); edit by hand if the favicon changes
 - `docs/IOS-TODO.md` — what's needed to build and test on iOS
+- `docs/IOS-XTOOL.md` — testing on an iPhone from Linux with xtool (setup, plan, risks)
+- `ios-xtool/` — SwiftPM wrapper that xtool builds (uses `ios/App/CapApp-SPM`); `scripts/xtool-prep.mjs` fills its git-ignored `Resources/`
 - `.github/workflows/` — `build.yml` (debug APK on every push, iOS Simulator build on `main` or by hand), `release.yml` (signed APK/AAB on a `v*` tag)
 - `android/`, `ios/` — generated native projects (committed)
 

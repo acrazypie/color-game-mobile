@@ -3,7 +3,7 @@
 Everything for iOS is already in the repo (`ios/` project, plugins, `native/bridge.js`),
 but it has **never been built or run**: iOS builds need macOS + Xcode, and this
 project is developed on Linux. The CI Simulator build (Phase 6) proves it compiles;
-device testing needs a Mac or xtool (see `~/dev/sudoku-app/docs/IOS-XTOOL.md`).
+device testing needs a Mac or xtool (see [`IOS-XTOOL.md`](IOS-XTOOL.md)).
 
 ## What I need from you
 
