@@ -47,7 +47,8 @@
         vibrate: svg('<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/>'),
         moon: svg('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'),
         globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
-        code: svg('<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>'),
+        eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+        palette: svg('<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.3-4-7.7-9-7.7z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>'),
         heart: svg('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>'),
     };
 
@@ -175,15 +176,17 @@
                     '<div class="app-group">' +
                         row({ id: 'sounds', icon: I.pulse, label: 'sounds', toggle: true }) +
                         row({ id: 'haptics', icon: I.vibrate, label: isIOS ? 'haptics' : 'vibration', toggle: true }) +
+                        row({ id: 'colorblind', icon: I.eye, label: 'colorblind', toggle: true }) +
                     '</div>' +
+                    '<p class="app-group-note" data-app-i18n="colorblindNote"></p>' +
                     '<h3 class="app-group-label" data-app-i18n="look"></h3>' +
                     '<div class="app-group">' +
                         row({ id: 'appearance', icon: I.moon, label: isIOS ? 'appearance' : 'theme', sub: true, value: true, chevron: true }) +
+                        row({ id: 'accent', icon: I.palette, label: 'accent', sub: true, value: true, chevron: true }) +
                         row({ id: 'language', icon: I.globe, label: 'language', sub: true, value: true, chevron: true }) +
                     '</div>' +
                     '<h3 class="app-group-label" data-app-i18n="about"></h3>' +
                     '<div class="app-group">' +
-                        row({ id: 'github', icon: I.code, label: 'source', chevron: true, href: 'https://github.com/acrazypie/color-game' }) +
                         row({ id: 'kofi', icon: I.heart, label: 'support', chevron: true, href: 'https://ko-fi.com/egenesio' }) +
                     '</div>' +
                 '</div>' +
@@ -199,8 +202,24 @@
             '</section>' +
         '</div>',
     );
+    var kofi = el(
+        '<div class="app-sheet app-kofi" hidden>' +
+            '<div class="app-sheet__scrim"></div>' +
+            '<section class="app-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="app-kofi-title" aria-describedby="app-kofi-text">' +
+                '<span class="app-kofi__icon">' + I.heart + '</span>' +
+                '<h2 id="app-kofi-title" data-app-i18n="kofiTitle"></h2>' +
+                '<p id="app-kofi-text" data-app-i18n="kofiText"></p>' +
+                '<label class="app-kofi__never"><input type="checkbox"><span data-app-i18n="neverAgain"></span></label>' +
+                '<div class="app-kofi__actions">' +
+                    '<button type="button" class="app-btn app-btn--tonal app-kofi__later" data-app-i18n="notNow"></button>' +
+                    '<a class="app-btn app-btn--primary app-kofi__go" href="https://ko-fi.com/egenesio" target="_blank" rel="noopener" data-app-i18n="support"></a>' +
+                '</div>' +
+            '</section>' +
+        '</div>',
+    );
     body.appendChild(settings);
     body.appendChild(picker);
+    body.appendChild(kofi);
 
     function openSheet(sheet) {
         sheet.hidden = false;
@@ -215,7 +234,7 @@
         sheet.classList.remove('is-open');
         setTimeout(function () {
             sheet.hidden = true;
-            if (settings.hidden && picker.hidden) body.classList.remove('app-sheet-open');
+            if (!document.querySelector('.app-sheet:not([hidden])')) body.classList.remove('app-sheet-open');
         }, 280);
     }
     function isOpen(sheet) { return !sheet.hidden && sheet.classList.contains('is-open'); }
@@ -227,6 +246,12 @@
         options.forEach(function (o) {
             var b = el('<button type="button" class="app-option" role="option"><span></span><i>' + I.check + '</i></button>');
             b.firstChild.textContent = o.label;
+            if (o.swatch) {
+                var sw = document.createElement('b');
+                sw.className = 'app-option__swatch';
+                sw.style.background = o.swatch;
+                b.insertBefore(sw, b.firstChild);
+            }
             b.setAttribute('aria-selected', String(o.value === current));
             b.addEventListener('click', function () {
                 done(o.value);
@@ -257,6 +282,58 @@
         window.ColorNative.setHapticsEnabled(on);
         setSwitch('haptics', on);
         if (on && P.Haptics) P.Haptics.impact({ style: 'LIGHT' }).catch(function () {});
+    });
+
+    $('[data-row="colorblind"]', settings).addEventListener('click', function () {
+        var on = !window.ColorAppColorblind.enabled();
+        window.ColorAppColorblind.setEnabled(on);
+        setSwitch('colorblind', on);
+        renderOver();
+    });
+
+    // --- accent colour: green is the game's own; the others override
+    // --accent (and Android's tonal roles) for both themes ---
+    var ACCENT_KEY = 'native:accent';
+    // id, dark-theme accent, light-theme accent (white text on it passes AA),
+    // Android tonal / on-tonal for dark, then for light
+    var ACCENTS = [
+        ['green', '#4ade80', '#2d9d4f', '#193d26', '#c4f2d1', '#cfeed8', '#0e4421'],
+        ['blue', '#60a5fa', '#2563eb', '#172f4f', '#d3e4ff', '#d6e4ff', '#0b2f6b'],
+        ['purple', '#c084fc', '#9333ea', '#33204a', '#ecdcff', '#eedcff', '#3b0f66'],
+        ['orange', '#fb923c', '#c2410c', '#43260f', '#ffdcc2', '#ffe0cc', '#5c2203'],
+        ['yellow', '#facc15', '#a16207', '#3d3410', '#fbeba0', '#f8eaae', '#4a3700'],
+        ['teal', '#2dd4bf', '#0f766e', '#113c37', '#b8f3ea', '#c7f1ea', '#053d38'],
+    ];
+    function rgba(hex, a) {
+        var n = parseInt(hex.slice(1), 16);
+        return 'rgba(' + (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
+    }
+    var accentCss = document.createElement('style');
+    accentCss.textContent = ACCENTS.slice(1).map(function (a) {
+        var sel = 'html[data-platform][data-accent="' + a[0] + '"]';
+        return sel + ' { --accent: ' + a[1] + '; --accent-lo: ' + rgba(a[1], 0.14) + '; --tonal: ' + a[3] + '; --on-tonal: ' + a[4] + '; }\n' +
+            sel + '[data-theme="light"] { --accent: ' + a[2] + '; --accent-lo: ' + rgba(a[2], 0.1) + '; --tonal: ' + a[5] + '; --on-tonal: ' + a[6] + '; }';
+    }).join('\n');
+    document.head.appendChild(accentCss);
+
+    function accent() {
+        var v = store.getItem(ACCENT_KEY);
+        return ACCENTS.some(function (a) { return a[0] === v; }) ? v : 'green';
+    }
+    function applyAccent() {
+        var v = accent();
+        if (v === 'green') delete root.dataset.accent;
+        else root.dataset.accent = v;
+    }
+    $('[data-row="accent"]', settings).addEventListener('click', function () {
+        var light = root.getAttribute('data-theme') === 'light';
+        openPicker(t('accent'), ACCENTS.map(function (a) {
+            return { value: a[0], label: t(a[0]), swatch: light ? a[2] : a[1] };
+        }), accent(), function (v) {
+            store.setItem(ACCENT_KEY, v);
+            applyAccent();
+            renderSettings();
+        });
     });
 
     // --- appearance: System follows the phone; Light/Dark are saved ---
@@ -302,6 +379,10 @@
     function renderSettings() {
         setSwitch('sounds', window.ColorAppSounds && window.ColorAppSounds.enabled());
         setSwitch('haptics', window.ColorNative && window.ColorNative.hapticsEnabled());
+        setSwitch('colorblind', window.ColorAppColorblind && window.ColorAppColorblind.enabled());
+        var accRow = $('[data-row="accent"]', settings);
+        $('.app-row__value', accRow).textContent = t(accent());
+        $('.app-row__sub', accRow).textContent = t(accent());
         var a = appearance();
         var aLabel = a === 'system' ? t(isIOS ? 'system' : 'systemDefault') : t(a);
         var appRow = $('[data-row="appearance"]', settings);
@@ -376,9 +457,11 @@
         var board = $('.app-missed__board', missed);
         board.innerHTML = '';
         board.style.setProperty('--n', b.size);
+        var cb = window.ColorAppColorblind;
+        var colors = cb && cb.enabled() ? cb.pair(b.base, d.level) : b;
         for (var i = 0; i < b.size * b.size; i++) {
             var dot = document.createElement('i');
-            dot.style.background = i === b.oddIndex ? b.odd : b.base;
+            dot.style.background = i === b.oddIndex ? colors.odd : colors.base;
             if (i === b.oddIndex) dot.className = 'is-odd';
             else if (i === b.tappedIndex) dot.className = 'is-tapped';
             board.appendChild(dot);
@@ -402,8 +485,42 @@
             s.total += args[0] | 0;
             store.setItem(STATS_KEY, JSON.stringify(s));
             renderOver();
+            maybeAskKofi(s.played);
         }
     });
+
+    // ---------------------------------------------------------------
+    // Ko-fi pop-up: now and then on the game-over screen, never during a
+    // game. Not before the 3rd game, at least 5 games apart, 1 in 4 chance
+    // after that; "Don't show this again" turns it off for good.
+    // ---------------------------------------------------------------
+    var KOFI_NEVER = 'native:kofiNever';
+    var KOFI_LAST = 'native:kofiLast'; // games played when it last showed
+    var kofiTimer = null;
+    var kofiNever = $('.app-kofi__never input', kofi);
+    function maybeAskKofi(played) {
+        if (store.getItem(KOFI_NEVER) === '1' || played < 3) return;
+        var last = parseInt(store.getItem(KOFI_LAST), 10) || 0;
+        if (last && played - last < 5) return;
+        if (Math.random() >= 0.25) return;
+        clearTimeout(kofiTimer);
+        // a moment later, so the score lands first
+        kofiTimer = setTimeout(function () {
+            kofiTimer = null;
+            if (body.dataset.screen !== 'over' || !settings.hidden || !picker.hidden) return;
+            store.setItem(KOFI_LAST, String(played));
+            kofiNever.checked = false;
+            openSheet(kofi);
+        }, 1200);
+    }
+    function closeKofi() {
+        if (kofiNever.checked) store.setItem(KOFI_NEVER, '1');
+        closeSheet(kofi);
+    }
+    $('.app-sheet__scrim', kofi).addEventListener('click', closeKofi);
+    $('.app-kofi__later', kofi).addEventListener('click', closeKofi);
+    // the link opens Ko-fi in the browser; close the pop-up behind it
+    $('.app-kofi__go', kofi).addEventListener('click', function () { setTimeout(closeKofi, 300); });
 
     // body[data-screen] = start | game | over, from the game's own .active class
     var screens = { 'start-screen': 'start', 'game-screen': 'game', 'game-over-screen': 'over' };
@@ -412,6 +529,7 @@
         var s = (active && screens[active.id]) || 'start';
         if (body.dataset.screen === s) return;
         body.dataset.screen = s;
+        if (s !== 'over') { clearTimeout(kofiTimer); kofiTimer = null; }
         if (s === 'start') renderHome();
         if (s === 'game') { renderLevel(); renderHint(); }
         window.scrollTo(0, 0);
@@ -464,6 +582,7 @@
     window.ColorAppUI = {
         // returns true if it closed something (bridge.js back button)
         back: function () {
+            if (isOpen(kofi)) { closeKofi(); return true; }
             if (isOpen(picker)) { closeSheet(picker); return true; }
             if (isOpen(settings)) { closeSheet(settings); return true; }
             return false;
@@ -474,6 +593,6 @@
     syncScreen();
     renderRing();
     syncPaused();
-    if (store && store.ready) store.ready.then(function () { renderHome(); renderSettings(); });
+    if (store && store.ready) store.ready.then(function () { applyAccent(); renderHome(); renderSettings(); });
     else renderHome();
 })();

@@ -35,6 +35,7 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - `native/ui.js` — app-only markup hooks: top/bottom bars, home stats, Level header, hint chip, game-over details, Settings (iOS sheet / Android page) and pickers
 - `native/strings.js` — the app-only strings in the game's 6 languages (follows `<html lang>`; the web repo's lang files stay untouched)
 - `native/sounds.js` — synthesised sounds (Web Audio, no files), Settings › Sounds
+- `native/colorblind.js` — Settings › Colorblind mode: recolours each board so the odd tile differs only in lightness (OKLab), same difficulty curve as the game
 - `native/app.css` — app-only CSS (iOS + Android look, no selection/callout/overscroll, safe areas), scoped to `html[data-platform="ios|android"]`
 - `android/app/src/main/java/com/egenesio/colorgame/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
 - `android/app/src/main/res/drawable*/splash_mark.xml` — Android 12+ system splash icon (vector, light/dark); edit by hand if the favicon changes
@@ -49,7 +50,8 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - Saved values (theme, language, best score) live in Preferences, mirrored to localStorage; existing localStorage is migrated on first launch.
 - Going to the background pauses a running game through the game's own pause path (tiles hidden, time kept).
 - Android back: closes the language menu → pauses a running game → from paused / game over goes to the start screen → exits from the start screen.
-- Saved app-only values: `native:stats` (played, total score), `native:sounds`, `native:haptics`; Appearance › System clears the saved `theme`.
+- Saved app-only values: `native:stats` (played, total score), `native:sounds`, `native:haptics`, `native:colorblind`, `native:accent`, `native:kofiLast` / `native:kofiNever` (Ko-fi pop-up); Appearance › System clears the saved `theme`.
+- Ko-fi pop-up: on the game-over screen only, from the 3rd game, at least 5 games apart, 1 in 4 chance; "Don't show this again" turns it off for good.
 - Share (game over) uses `@capacitor/share`.
 - Haptics: light tap on a correct tile, error on a wrong one, ticks in the last 10 s (stronger in the last 3), warning when time runs out, success on a new best.
 

@@ -55,9 +55,9 @@ if (hasNative('bridge.js')) {
 if (hasNative('app.css')) {
   inject('href="/css/style.css" />', '\n        <link rel="stylesheet" href="/native/app.css" />', 'after');
 }
-// strings.js, sounds.js and ui.js (app-only UI) run after theme.js, i.e. after
+// strings.js, sounds.js, colorblind.js and ui.js (app-only UI) run after theme.js, i.e. after
 // the game's own script.js, so window.ColorGame and the game's elements exist
-const uiScripts = ['strings.js', 'sounds.js', 'ui.js'].filter(hasNative);
+const uiScripts = ['strings.js', 'sounds.js', 'colorblind.js', 'ui.js'].filter(hasNative);
 if (uiScripts.length) {
   const tags = uiScripts.map((f) => `\n        <script src="/native/${f}" defer></script>`).join('');
   inject('<script src="/js/theme.js" defer></script>', tags, 'after');

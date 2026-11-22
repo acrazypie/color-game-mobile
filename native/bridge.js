@@ -21,6 +21,13 @@
     // Set early so app-only CSS applies before first paint
     // (js/platform.js sets the same value again).
     root.dataset.platform = platform;
+    // Settings › Accent colour, from the localStorage mirror so it applies
+    // before first paint (native/ui.js applies the saved value again once
+    // Preferences has loaded).
+    try {
+        var accent = window.localStorage.getItem('native:accent');
+        if (accent && accent !== 'green') root.dataset.accent = accent;
+    } catch (e) {}
 
     // -----------------------------------------------------------------
     // Storage: window.ColorStorage, backed by @capacitor/preferences.
