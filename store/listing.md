@@ -1,0 +1,66 @@
+# Google Play listing: Color Game
+
+Paste the text blocks as they are (Play shows plain text, so there's no Markdown inside them).
+
+## App name (30 max)
+
+```
+Color Game
+```
+
+## Short description (80 max, this one is 72)
+
+```
+Spot the one tile that's a different color before time runs out. No ads.
+```
+
+## Full description (4000 max)
+
+```
+How good are your eyes? Every board hides one tile that's slightly lighter than the rest. Find it, tap it, and the next board appears.
+
+QUICK TO LEARN, HARD TO PUT DOWN
+• 60 seconds on the clock
+• Every right tap adds a second back
+• The grid grows from 2 × 2 to 8 × 8
+• The difference gets smaller as you go
+• One wrong tap and the game is over
+
+SEE WHAT HAPPENED
+After each game you can see the level you reached, your hardest grid, your previous best and the exact tile you missed, with how much lighter it was.
+
+COLORBLIND MODE
+Turn it on and the odd tile differs only in brightness, never in hue. Anyone can spot it, whatever kind of color vision they have, and the difficulty curve stays the same.
+
+MAKE IT YOURS
+• Light and dark themes
+• Pick your accent color
+• Sounds and vibration, both optional
+• English, Italiano, Français, Deutsch, Español and 日本語
+
+TRACK YOUR PROGRESS
+Your best score, games played and total score are saved on your device. Beat your best and share your score with friends.
+
+PRIVATE BY DESIGN
+No ads, no account, no tracking. Everything is stored on your device and the game works fully offline.
+
+Free to play. If you enjoy it, you can support development on Ko-fi.
+```
+
+## Graphics (in this folder)
+
+| Play Console field | File | Size |
+|---|---|---|
+| App icon | `icon-512.png` | 512 × 512 |
+| Feature graphic | `feature-graphic.png` | 1024 × 500 |
+| Phone screenshots | `phone/01…05.png` | 1080 × 1920 (9:16) |
+| 7-inch tablet screenshots | `tablet7/01…05.png` | 1152 × 2048 (9:16) |
+| 10-inch tablet screenshots | `tablet10/01…05.png` | 1620 × 2880 (9:16) |
+
+Foldable screenshots are optional, so none are included.
+
+## Other fields
+
+- Category: Games → Casual (or Puzzle). Tags: Color, Reflex, Brain.
+- Privacy policy: https://egenesio.com/colorgame/privacy/
+- Website: https://egenesio.com
