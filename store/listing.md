@@ -47,6 +47,49 @@ No ads, no account, no tracking. Everything is stored on your device and the gam
 Free to play. If you enjoy it, you can support development on Ko-fi.
 ```
 
+## Italiano (it-IT)
+
+Play Console → Main store listing → Manage translations → add Italian (it-IT). Graphics: `it/`.
+
+Short description (80 max):
+
+```
+Trova la casella di colore diverso prima che scada il tempo. Senza pubblicità.
+```
+
+Full description (4000 max):
+
+```
+Quanto è buona la tua vista? Ogni griglia nasconde una casella appena più chiara delle altre. Trovala, toccala, e arriva subito la griglia successiva.
+
+FACILE DA IMPARARE, DIFFICILE DA MOLLARE
+• 60 secondi sul timer
+• Ogni tocco giusto ti restituisce un secondo
+• La griglia cresce da 2 × 2 a 8 × 8
+• La differenza diventa sempre più piccola
+• Basta un tocco sbagliato e la partita finisce
+
+SCOPRI COSA È SUCCESSO
+Alla fine di ogni partita vedi il livello raggiunto, la griglia più difficile, il tuo record precedente e la casella esatta che ti è sfuggita, con quanto era più chiara.
+
+MODALITÀ DALTONICI
+Attivala e la casella diversa cambia solo in luminosità, mai in tonalità. La trova chiunque, con qualsiasi tipo di visione dei colori, e la difficoltà resta la stessa.
+
+RENDILO TUO
+• Tema chiaro e scuro
+• Scegli il colore principale
+• Suoni e vibrazione, entrambi facoltativi
+• Italiano, English, Français, Deutsch, Español e 日本語
+
+SEGUI I TUOI PROGRESSI
+Record, partite giocate e punteggio totale sono salvati sul tuo dispositivo. Batti il tuo record e condividi il punteggio con gli amici.
+
+PRIVATO PER SCELTA
+Niente pubblicità, niente account, niente tracciamento. Tutto resta sul tuo dispositivo e il gioco funziona completamente offline.
+
+Gratis. Se ti piace, puoi sostenerne lo sviluppo su Ko-fi.
+```
+
 ## Graphics (in this folder)
 
 | Play Console field | File | Size |
