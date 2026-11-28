@@ -107,5 +107,5 @@ Foldable screenshots are optional, so none are included.
 ## Other fields
 
 - Category: Games → Casual (or Puzzle). Tags: Color, Reflex, Brain.
-- Privacy policy: https://egenesio.com/colorgame/privacy/
+- Privacy policy: https://apps.egenesio.com/color/privacy
 - Website: https://egenesio.com
