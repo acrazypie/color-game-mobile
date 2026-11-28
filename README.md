@@ -23,6 +23,7 @@ npm ci
 | `PREVIEW=ios npm run build` | app UI in a desktop browser with a fake Capacitor (`python3 -m http.server -d www`); run `npm run build` again before syncing |
 | `npm run assets` | regenerate all icons, splash screens, the Android 12+ splash vector and `store/icon-512.png` from the icon in `scripts/icon-tiles.mjs` |
 | `node scripts/make-store-graphics.mjs` | render the Play feature graphics (`store/`, `store/it/`) with a headless Chromium (`CHROME=…`, else Playwright's in `~/.cache`) |
+| `node scripts/make-store-screenshots.mjs` | render the Play screenshots (phone, 7- and 10-inch tablet, EN and IT): the Android preview played to each screen in headless Chromium, framed under its caption |
 
 Update the game: `git submodule update --remote web && git add web && git commit`.
 
@@ -34,6 +35,7 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - `scripts/make-assets.mjs` — draws that icon into `assets/` (icon, adaptive layers, light/dark splash) for `capacitor-assets`, and `store/icon-512.png`. The website keeps its own favicon
 - `scripts/make-splash-vector.mjs` — writes the Android 12+ splash icon from the same colours
 - `scripts/make-store-graphics.mjs` — the Play feature graphics (EN, IT)
+- `scripts/make-store-screenshots.mjs` — the Play screenshots; captions, sizes and the fixed board seeds are at the top
 - `scripts/preview-stub.js` — fake Capacitor for `PREVIEW` builds
 - `native/bridge.js` — storage (Preferences, `window.ColorStorage`), haptics (`window.ColorNative`), pause on background, Android back button, status bar, splash
 - `native/ui.js` — app-only markup hooks: top/bottom bars, home stats, Level header, hint chip, game-over details, Settings (iOS sheet / Android page) and pickers

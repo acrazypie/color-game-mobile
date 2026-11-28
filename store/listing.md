@@ -102,6 +102,8 @@ Gratis. Se ti piace, puoi sostenerne lo sviluppo su Ko-fi.
 
 Italian (it-IT) versions of the feature graphic and every screenshot are in `it/`, with the same file names and sizes (the app UI and the captions are in Italian). Use them for the Italian translated listing; the icon has no text, so `icon-512.png` works for both.
 
+All graphics are generated: `npm run assets` (icon), `scripts/make-store-graphics.mjs` (feature graphics) and `scripts/make-store-screenshots.mjs` (screenshots, from the real app).
+
 Foldable screenshots are optional, so none are included.
 
 ## Other fields
