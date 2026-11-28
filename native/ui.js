@@ -150,8 +150,8 @@
     // Settings (iOS sheet / Android full page) and the option picker
     // ---------------------------------------------------------------
     function row(o) {
-        var tag = o.href ? 'a' : 'button';
-        var attrs = o.href ? ' href="' + o.href + '" target="_blank" rel="noopener"' : ' type="button"';
+        var tag = o.href ? 'a' : o.static ? 'div' : 'button';
+        var attrs = o.href ? ' href="' + o.href + '" target="_blank" rel="noopener"' : o.static ? '' : ' type="button"';
         if (o.toggle) attrs += ' role="switch" aria-checked="false"';
         return '<' + tag + ' class="app-row" data-row="' + o.id + '"' + attrs + '>' +
             '<span class="app-row__icon app-row__icon--' + o.id + '">' + o.icon + '</span>' +
@@ -183,7 +183,8 @@
                     '<h3 class="app-group-label" data-app-i18n="look"></h3>' +
                     '<div class="app-group">' +
                         row({ id: 'appearance', icon: I.moon, label: isIOS ? 'appearance' : 'theme', sub: true, value: true, chevron: true }) +
-                        row({ id: 'accent', icon: I.palette, label: 'accent', sub: true, value: true, chevron: true }) +
+                        row({ id: 'accent', icon: I.palette, label: 'accent', sub: true, value: true, static: true }) +
+                        '<div class="app-swatches" role="radiogroup" data-app-label="accent"></div>' +
                         row({ id: 'language', icon: I.globe, label: 'language', sub: true, value: true, chevron: true }) +
                     '</div>' +
                     '<h3 class="app-group-label" data-app-i18n="about"></h3>' +
@@ -249,12 +250,6 @@
         options.forEach(function (o) {
             var b = el('<button type="button" class="app-option" role="option"><span></span><i>' + I.check + '</i></button>');
             b.firstChild.textContent = o.label;
-            if (o.swatch) {
-                var sw = document.createElement('b');
-                sw.className = 'app-option__swatch';
-                sw.style.background = o.swatch;
-                b.insertBefore(sw, b.firstChild);
-            }
             b.setAttribute('aria-selected', String(o.value === current));
             b.addEventListener('click', function () {
                 done(o.value);
@@ -294,49 +289,55 @@
         renderOver();
     });
 
-    // --- accent colour: green is the game's own; the others override
-    // --accent (and Android's tonal roles) for both themes ---
+    // --- accent colour: Slate's ten accents (slate-app src/app/theme.ts), teal
+    // by default (native/app.css). Each has a deeper shade for the light theme
+    // (>= 4.5:1 on its background); the rest (tints, Android tonal roles)
+    // derives from --accent in native/app.css. ---
     var ACCENT_KEY = 'native:accent';
-    // id, dark-theme accent, light-theme accent (white text on it passes AA),
-    // Android tonal / on-tonal for dark, then for light
     var ACCENTS = [
-        ['green', '#4ade80', '#2d9d4f', '#193d26', '#c4f2d1', '#cfeed8', '#0e4421'],
-        ['blue', '#60a5fa', '#2563eb', '#172f4f', '#d3e4ff', '#d6e4ff', '#0b2f6b'],
-        ['purple', '#c084fc', '#9333ea', '#33204a', '#ecdcff', '#eedcff', '#3b0f66'],
-        ['orange', '#fb923c', '#c2410c', '#43260f', '#ffdcc2', '#ffe0cc', '#5c2203'],
-        ['yellow', '#facc15', '#a16207', '#3d3410', '#fbeba0', '#f8eaae', '#4a3700'],
-        ['teal', '#2dd4bf', '#0f766e', '#113c37', '#b8f3ea', '#c7f1ea', '#053d38'],
+        ['teal', '#6bb6a3', '#2e7266'],
+        ['lime', '#d4ee5e', '#5a7000'],
+        ['violet', '#bb86fc', '#6a3fb8'],
+        ['apricot', '#e49c69', '#8f4e22'],
+        ['amber', '#e0b84c', '#7f5d00'],
+        ['sage', '#8bc48a', '#2f7a34'],
+        ['pink', '#e58fb4', '#a8346a'],
+        ['coral', '#f0785a', '#a34a30'],
+        ['periwinkle', '#8fa8ff', '#3f55b8'],
+        ['chalk', '#f0eee8', '#1b1b1b'],
     ];
-    function rgba(hex, a) {
-        var n = parseInt(hex.slice(1), 16);
-        return 'rgba(' + (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
-    }
+    // accents saved by 1.1 → the nearest of the ten (also in native/bridge.js)
+    var OLD_ACCENTS = { green: 'sage', blue: 'periwinkle', purple: 'violet', orange: 'apricot', yellow: 'amber' };
     var accentCss = document.createElement('style');
     accentCss.textContent = ACCENTS.slice(1).map(function (a) {
         var sel = 'html[data-platform][data-accent="' + a[0] + '"]';
-        return sel + ' { --accent: ' + a[1] + '; --accent-lo: ' + rgba(a[1], 0.14) + '; --tonal: ' + a[3] + '; --on-tonal: ' + a[4] + '; }\n' +
-            sel + '[data-theme="light"] { --accent: ' + a[2] + '; --accent-lo: ' + rgba(a[2], 0.1) + '; --tonal: ' + a[5] + '; --on-tonal: ' + a[6] + '; }';
+        return sel + ' { --accent: ' + a[1] + '; }\n' + sel + '[data-theme="light"] { --accent: ' + a[2] + '; }';
     }).join('\n');
     document.head.appendChild(accentCss);
 
     function accent() {
         var v = store.getItem(ACCENT_KEY);
-        return ACCENTS.some(function (a) { return a[0] === v; }) ? v : 'green';
+        v = OLD_ACCENTS[v] || v;
+        return ACCENTS.some(function (a) { return a[0] === v; }) ? v : 'teal';
     }
     function applyAccent() {
         var v = accent();
-        if (v === 'green') delete root.dataset.accent;
+        if (v === 'teal') delete root.dataset.accent;
         else root.dataset.accent = v;
     }
-    $('[data-row="accent"]', settings).addEventListener('click', function () {
-        var light = root.getAttribute('data-theme') === 'light';
-        openPicker(t('accent'), ACCENTS.map(function (a) {
-            return { value: a[0], label: t(a[0]), swatch: light ? a[2] : a[1] };
-        }), accent(), function (v) {
-            store.setItem(ACCENT_KEY, v);
+    // swatches right in the list, like Slate (light theme shows the deeper shade)
+    var swatches = $('.app-swatches', settings);
+    ACCENTS.forEach(function (a) {
+        var b = el('<button type="button" class="app-swatch" role="radio" aria-checked="false"></button>');
+        b.dataset.accent = a[0];
+        b.style.setProperty('--sw', a[1]);
+        b.style.setProperty('--sw-light', a[2]);
+        b.addEventListener('click', function () {
+            store.setItem(ACCENT_KEY, a[0]);
             applyAccent();
             renderSettings();
         });
+        swatches.appendChild(b);
     });
 
     // --- updates (Android): native/updates.js does the work; this row shows
@@ -418,8 +419,13 @@
         setSwitch('haptics', window.ColorNative && window.ColorNative.hapticsEnabled());
         setSwitch('colorblind', window.ColorAppColorblind && window.ColorAppColorblind.enabled());
         var accRow = $('[data-row="accent"]', settings);
-        $('.app-row__value', accRow).textContent = t(accent());
-        $('.app-row__sub', accRow).textContent = t(accent());
+        var acc = accent();
+        $('.app-row__value', accRow).textContent = t(acc);
+        $('.app-row__sub', accRow).textContent = t(acc);
+        Array.prototype.forEach.call(swatches.children, function (b) {
+            b.setAttribute('aria-checked', String(b.dataset.accent === acc));
+            b.setAttribute('aria-label', t(b.dataset.accent));
+        });
         var a = appearance();
         var aLabel = a === 'system' ? t(isIOS ? 'system' : 'systemDefault') : t(a);
         var appRow = $('[data-row="appearance"]', settings);

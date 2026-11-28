@@ -1,9 +1,9 @@
 /* app.css — app-only styles, injected by scripts/build-web.mjs after
    css/style.css. Everything is scoped to html[data-platform="ios"|"android"],
    so it can never affect the website (which has data-platform="web").
-   Keeps the design system (Syne headings and numbers, DM Mono labels, the
-   green accent, uppercase spaced-out labels) and adds each platform's native
-   patterns. Markup hooks (.app-*) come from native/ui.js. */
+   Follows Slate's look (slate-app): its neutral backgrounds, ten accents
+   (teal by default), smaller corners, system font for labels; Syne stays for
+   the title and big numbers. Adds each platform's native patterns. Markup hooks (.app-*) come from native/ui.js. */
 
 /* ═══ 0. BASICS (both platforms) ═════════════════════════════════════ */
 
@@ -44,47 +44,76 @@ html:is([data-platform="ios"], [data-platform="android"]) .btn:hover {
     transform: none;
 }
 
-/* ─── platform tokens ─── */
+/* ─── tokens: Slate's neutrals and accent (slate-app src/styles/tokens.css) ─── */
+/* Overrides the website's tokens in the app only. The default accent is
+   Slate's teal; native/ui.js sets --accent for the other nine
+   (html[data-accent]). Everything else derives from --accent. */
+html:is([data-platform="ios"], [data-platform="android"]) {
+    --bg: #1b1b1b;
+    --bg-raise: #232323;
+    --nav-bg: rgba(27, 27, 27, 0.9);
+    --surface: #232323;
+    --surface-2: #2e2e30;
+    --accent: #6bb6a3;
+    --accent-ink: #0a0a0a;
+    --accent-lo: color-mix(in srgb, var(--accent) 12%, transparent);
+    /* Slate's glass recipe (iOS round buttons) */
+    --glass: rgba(255, 255, 255, 0.1);
+    --glass-line: rgba(255, 255, 255, 0.16);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+html:is([data-platform="ios"], [data-platform="android"])[data-theme="light"] {
+    --bg: #f0eee8;
+    --bg-raise: #ffffff;
+    --nav-bg: rgba(240, 238, 232, 0.92);
+    --surface: #ffffff;
+    --surface-2: #e6e3dc;
+    --accent: #2e7266;
+    --accent-ink: #ffffff;
+    --accent-lo: color-mix(in srgb, var(--accent) 8%, transparent);
+    --glass: rgba(255, 255, 255, 0.62);
+    --glass-line: rgba(20, 24, 42, 0.08);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px rgba(20, 24, 42, 0.1);
+}
 html[data-platform="ios"] {
-    --surface: #161618;
-    --surface-2: #1f1f22;
-    --glass: rgba(40, 40, 44, 0.55);
-    --sheet-bg: #1c1c1e;
-    --group-bg: #2c2c2e;
-    --group-line: rgba(255, 255, 255, 0.1);
-    --ios-switch: #34c759;
+    --sheet-bg: #1b1b1b;
+    --group-bg: #262626;
+    --group-line: rgba(255, 255, 255, 0.08);
+    --ios-switch: var(--accent);
 }
 html[data-platform="ios"][data-theme="light"] {
-    --bg: #f2f2f7;
-    --nav-bg: rgba(242, 242, 247, 0.9);
-    --surface: #ffffff;
-    --surface-2: #e5e5ea;
-    --glass: rgba(255, 255, 255, 0.7);
-    --sheet-bg: #f2f2f7;
+    --sheet-bg: #f0eee8;
     --group-bg: #ffffff;
-    --group-line: rgba(60, 60, 67, 0.14);
+    --group-line: rgba(0, 0, 0, 0.08);
 }
 html[data-platform="android"] {
-    /* Material 3 tonal roles derived from the green accent */
-    --surface: #161719;
-    --surface-2: #222428;
-    --tonal: #193d26;
-    --on-tonal: #c4f2d1;
+    /* Material 3 tonal roles, mixed from the accent */
+    --tonal: color-mix(in srgb, var(--accent) 20%, var(--surface));
+    --on-tonal: color-mix(in srgb, var(--accent) 45%, #ffffff);
     --hurry: #3d1625;
     --on-hurry: #ff8fb0;
     --outline: #8b9089;
 }
 html[data-platform="android"][data-theme="light"] {
-    --bg: #f6f7f5;
-    --nav-bg: rgba(246, 247, 245, 0.9);
-    --surface: #ffffff;
-    --surface-2: #e8ebe7;
-    --tonal: #cfeed8;
-    --on-tonal: #0e4421;
+    --tonal: color-mix(in srgb, var(--accent) 14%, #ffffff);
+    --on-tonal: color-mix(in srgb, var(--accent) 70%, #000000);
     --hurry: #fbe2ea;
     --on-hurry: #c62857;
     --outline: #737a73;
 }
+/* text on the accent (buttons, selected states) */
+html:is([data-platform="ios"], [data-platform="android"]) .btn { color: var(--accent-ink); }
+
+/* ─── type: the system font for the interface, as in Slate; Syne stays
+   for the title, the level and the big numbers ─── */
+html:is([data-platform="ios"], [data-platform="android"]) body { font-family: var(--sys); }
+html:is([data-platform="ios"], [data-platform="android"]) :is(.tag, .hud__label) {
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+html:is([data-platform="ios"], [data-platform="android"]) .tag { font-weight: 600; }
+html:is([data-platform="ios"], [data-platform="android"]) .lede { font-size: 0.95rem; }
 
 /* ═══ 1. LAYOUT: app bars replace the site nav and footer ════════════ */
 
@@ -158,9 +187,10 @@ html[data-platform="ios"] .app-icon-btn {
     height: 44px;
     border-radius: 50%;
     background: var(--glass);
-    border: 1px solid var(--line-hi);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
 }
 html[data-platform="ios"] .app-icon-btn svg { width: 20px; height: 20px; }
 html[data-platform="android"] .app-icon-btn {
@@ -193,29 +223,29 @@ body.app-sheet-open .app-bottom { visibility: hidden; }
     align-items: center;
     justify-content: center;
     gap: 10px;
-    height: 56px;
-    padding: 0 1.6rem;
+    height: 50px;
+    padding: 0 1.4rem;
     border: 0;
-    border-radius: 999px;
+    border-radius: 14px;
     font-family: var(--sys);
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
     transition: transform 0.15s var(--ease), filter 0.15s;
 }
 .app-btn:active { transform: scale(0.97); filter: brightness(0.95); }
 .app-btn svg { width: 18px; height: 18px; }
-.app-btn--primary { background: var(--accent); color: #0a0a0a; }
-html[data-theme="light"] .app-btn--primary { color: #fff; }
+.app-btn--primary { background: var(--accent); color: var(--accent-ink); }
 .app-btn--tonal { background: var(--surface-2); color: var(--text); }
 .app-again { flex: 2; }
 .app-home { flex: 1; }
 html[data-platform="ios"] .app-start { flex: 1; }
 html[data-platform="android"] .app-bottom { justify-content: flex-end; }
+html[data-platform="android"] .app-btn { height: 48px; border-radius: 24px; }
 html[data-platform="android"] .app-start {
-    height: 64px;
-    border-radius: 20px;
-    padding: 0 1.8rem;
+    height: 56px;
+    border-radius: 18px;
+    padding: 0 1.6rem;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 html[data-platform="android"] .app-home { background: var(--tonal); color: var(--on-tonal); }
@@ -226,36 +256,39 @@ html:is([data-platform="ios"], [data-platform="android"]) :is(#start-screen, #ga
     display: none;
 }
 html:is([data-platform="ios"], [data-platform="android"]) #start-screen .title {
-    font-size: clamp(3.2rem, 16vw, 5.4rem);
-    margin-bottom: 1.1rem;
+    font-size: clamp(2.4rem, 11vw, 3.2rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 0.4rem 0 0.4rem;
 }
+html:is([data-platform="ios"], [data-platform="android"]) #start-screen .title span { display: inline; }
+html:is([data-platform="ios"], [data-platform="android"]) #start-screen .title .accent { margin-left: 0.22em; }
 html:is([data-platform="ios"], [data-platform="android"]) #start-screen .lede {
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.4rem;
 }
 html:is([data-platform="ios"], [data-platform="android"]) #start-screen .tag {
-    margin-bottom: 1rem;
+    display: none;
 }
 
 .app-deco {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
-    width: min(100%, 30svh, 340px);
+    width: min(100%, 34svh, 360px);
+    box-sizing: border-box;
     margin: 0 auto 1.2rem;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--surface);
 }
 .app-deco i {
     aspect-ratio: 1;
-    border-radius: 22%;
+    border-radius: 16%;
 }
 .app-deco i.is-odd {
-    box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+    box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent);
 }
-html[data-platform="android"] .app-deco {
-    width: min(100%, 34svh, 360px);
-    padding: 14px;
-    border-radius: 28px;
-    background: var(--surface);
-}
+html[data-platform="android"] .app-deco { border-radius: 20px; }
 
 .app-stats {
     display: grid;
@@ -265,28 +298,26 @@ html[data-platform="android"] .app-deco {
 .app-stat {
     display: flex;
     flex-direction: column;
+    gap: 2px;
     padding: 14px 16px;
-    border-radius: 22px;
+    border-radius: 14px;
     background: var(--surface);
 }
-.app-stat__label {
-    font-size: 0.66rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--mid);
-}
+.app-stat__label { font-size: 0.82rem; color: var(--mid); }
 .app-stat__val {
-    font-family: var(--syne);
     font-weight: 700;
-    font-size: 1.9rem;
+    font-size: 1.75rem;
     line-height: 1.1;
-    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
 }
+html[data-platform="ios"] .app-stats { gap: 0; border-radius: 14px; background: var(--surface); }
+html[data-platform="ios"] .app-stat { background: none; border-radius: 0; }
+html[data-platform="ios"] .app-stat + .app-stat { border-left: 1px solid var(--line); }
+html[data-platform="ios"] .app-stat--best .app-stat__val { color: var(--accent); }
 .app-stat__icon { display: none; }
 html[data-platform="android"] .app-stats { grid-template-columns: 1fr 1fr; }
 html[data-platform="android"] .app-stat--avg { display: none; }
-html[data-platform="android"] .app-stat { border-radius: 24px; padding: 14px 18px; }
+html[data-platform="android"] .app-stat { border-radius: 20px; padding: 14px 18px; }
 html[data-platform="android"] .app-stat--best {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -310,14 +341,15 @@ html:is([data-platform="ios"], [data-platform="android"]) #game-screen {
     width: min(100%, max(260px, calc(100svh - var(--st) - var(--sb) - var(--top-h) - 250px)));
 }
 html:is([data-platform="ios"], [data-platform="android"]) #grid-container {
-    gap: 8px;
-    padding: 8px;
+    gap: 6px;
+    padding: 10px;
     border: 0;
-    border-radius: 26px;
+    border-radius: 14px;
     background: var(--surface);
 }
+html[data-platform="android"] #grid-container { border-radius: 20px; }
 html:is([data-platform="ios"], [data-platform="android"]) .grid-item {
-    border-radius: 18%;
+    border-radius: 16%;
 }
 html:is([data-platform="ios"], [data-platform="android"]) .grid-item:hover {
     filter: none;
@@ -326,9 +358,8 @@ html:is([data-platform="ios"], [data-platform="android"]) .grid-item:hover {
 /* HURRY replaces TIME in the last 10 seconds */
 .app-hurry {
     display: none;
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 0.82rem;
+    font-weight: 600;
     color: var(--warn);
 }
 html:is([data-platform="ios"], [data-platform="android"]) .hud.low .hud__cell--end .hud__label { display: none; }
@@ -354,7 +385,7 @@ html[data-platform="android"] .hud__cell--end {
     align-items: flex-start;
     padding: 14px 18px;
     border: 0;
-    border-radius: 24px;
+    border-radius: 20px;
     background: var(--surface);
 }
 html[data-platform="android"] .hud__cell--end { background: var(--tonal); }
@@ -464,8 +495,8 @@ html[data-platform="android"] .app-rows li {
     border-radius: 6px;
     background: var(--surface);
 }
-html[data-platform="android"] .app-rows li:first-child { border-radius: 24px 24px 6px 6px; }
-html[data-platform="android"] .app-rows li:last-child { border-radius: 6px 6px 24px 24px; }
+html[data-platform="android"] .app-rows li:first-child { border-radius: 20px 20px 6px 6px; }
+html[data-platform="android"] .app-rows li:last-child { border-radius: 6px 6px 20px 20px; }
 html[data-platform="android"] .app-rows__n {
     display: grid;
     place-items: center;
@@ -494,9 +525,7 @@ html[data-platform="android"] .app-rows__n {
 .app-missed__board i.is-odd { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); position: relative; z-index: 1; }
 .app-missed__board i.is-tapped { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--warn); position: relative; z-index: 1; }
 .app-missed__label {
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 0.82rem;
     color: var(--mid);
     margin-bottom: 0.4rem;
 }
@@ -539,7 +568,7 @@ html[data-platform="android"] .app-missed__board i { border-radius: 25%; }
 html[data-platform="ios"] .app-settings .app-sheet__panel {
     inset: calc(var(--st) + 12px) 0 0;
     padding: 0 calc(16px + var(--sr)) calc(var(--sb) + 24px) calc(16px + var(--sl));
-    border-radius: 38px 38px 0 0;
+    border-radius: 24px 24px 0 0;
     background: var(--sheet-bg);
     transform: translateY(100%);
 }
@@ -602,15 +631,48 @@ html[data-platform="android"] .app-sheet__head h2 {
 }
 
 .app-group-label {
-    margin: 1.4rem 16px 0.5rem;
-    font-family: var(--mono);
-    font-size: 0.7rem;
+    margin: 1.4rem 16px 0.4rem;
+    font-size: 0.82rem;
     font-weight: 400;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
     color: var(--mid);
 }
-html[data-platform="android"] .app-group-label { color: var(--accent); margin-left: 8px; }
+html[data-platform="android"] .app-group-label { color: var(--accent); margin-left: 8px; font-size: 0.9rem; font-weight: 500; }
+/* accent swatches under the Accent color row (Slate's two-row-of-five on a phone) */
+.app-swatches {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px 10px;
+    padding: 4px 16px 16px 60px;
+}
+html[data-platform="android"] .app-swatches {
+    padding: 12px 16px 16px 70px;
+    border-radius: 6px;
+    background: var(--surface);
+}
+.app-swatch {
+    justify-self: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sw);
+    box-shadow: inset 0 0 0 1px var(--line-hi);
+    cursor: pointer;
+}
+html[data-theme="light"] .app-swatch { background: var(--sw-light); }
+.app-swatch[aria-checked="true"] {
+    box-shadow: 0 0 0 2px var(--group-bg, var(--surface)), 0 0 0 4px var(--sw);
+}
+html[data-theme="light"] .app-swatch[aria-checked="true"] {
+    box-shadow: 0 0 0 2px var(--group-bg, var(--surface)), 0 0 0 4px var(--sw-light);
+}
+html[data-platform="android"] .app-swatch[aria-checked="true"] {
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw);
+}
+html[data-platform="android"][data-theme="light"] .app-swatch[aria-checked="true"] {
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw-light);
+}
 /* explanation under a group (iOS group footer style on both) */
 .app-group-note {
     margin: 0.5rem 16px 0;
@@ -657,8 +719,7 @@ html[data-platform="android"] .app-group-note { margin-left: 8px; }
     font-weight: 600;
 }
 .app-row__action[hidden] { display: none; }
-.app-row__action.is-primary { background: var(--accent); color: #0a0a0a; }
-html[data-theme="light"] .app-row__action.is-primary { color: #fff; }
+.app-row__action.is-primary { background: var(--accent); color: var(--accent-ink); }
 .app-row[aria-busy="true"] { cursor: progress; }
 .app-gear { position: relative; }
 .app-gear.has-badge::after {
@@ -676,12 +737,12 @@ html[data-theme="light"] .app-row__action.is-primary { color: #fff; }
 
 /* iOS grouped list */
 html[data-platform="ios"] .app-group {
-    border-radius: 26px;
+    border-radius: 14px;
     background: var(--group-bg);
     overflow: hidden;
 }
 html[data-platform="ios"] .app-row { position: relative; }
-html[data-platform="ios"] .app-row + .app-row::before {
+html[data-platform="ios"] :is(.app-row, .app-swatches) + .app-row::before {
     content: "";
     position: absolute;
     top: 0;
@@ -697,7 +758,7 @@ html[data-platform="ios"][data-theme="dark"] .app-row__icon--appearance { backgr
 html[data-platform="ios"] .app-row__icon--language { background: #0a9dff; }
 html[data-platform="ios"] .app-row__icon--kofi { background: #ff4f7b; }
 html[data-platform="ios"] .app-row__icon--colorblind { background: #ff9500; }
-html[data-platform="ios"] .app-row__icon--accent { background: var(--accent); }
+html[data-platform="ios"] .app-row__icon--accent { background: var(--accent); color: var(--accent-ink); }
 html[data-platform="ios"] .app-row:active { background: var(--line); }
 
 /* Android: separate rounded rows, tonal icon circles, subtitles */
@@ -708,9 +769,9 @@ html[data-platform="android"] .app-row {
     border-radius: 6px;
     background: var(--surface);
 }
-html[data-platform="android"] .app-row:first-child { border-radius: 26px 26px 6px 6px; }
-html[data-platform="android"] .app-row:last-child { border-radius: 6px 6px 26px 26px; }
-html[data-platform="android"] .app-row:only-child { border-radius: 26px; }
+html[data-platform="android"] .app-row:first-child { border-radius: 20px 20px 6px 6px; }
+html[data-platform="android"] .app-row:last-child { border-radius: 6px 6px 20px 20px; }
+html[data-platform="android"] .app-row:only-child { border-radius: 20px; }
 html[data-platform="android"] .app-row:active { background: var(--surface-2); }
 html[data-platform="android"] .app-row__icon {
     width: 40px;
@@ -793,11 +854,8 @@ html[data-platform="ios"] .app-picker .app-sheet__panel { background: var(--grou
 .app-picker.is-open .app-sheet__panel { transform: none; }
 .app-picker__title {
     margin: 0 12px 10px;
-    font-size: 0.7rem;
-    font-family: var(--mono);
+    font-size: 0.82rem;
     font-weight: 400;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
     color: var(--mid);
 }
 .app-option {
@@ -816,14 +874,6 @@ html[data-platform="ios"] .app-picker .app-sheet__panel { background: var(--grou
     cursor: pointer;
 }
 .app-option span { flex: 1; }
-.app-option__swatch {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    margin-right: 14px;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px var(--line-hi);
-}
 .app-option i { display: none; color: var(--accent); }
 .app-option i svg { width: 20px; height: 20px; display: block; }
 .app-option[aria-selected="true"] i { display: block; }

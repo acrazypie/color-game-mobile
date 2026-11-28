@@ -21,7 +21,7 @@ npm ci
 | `npm run ios:xtool` | build and install on a USB iPhone from Linux with xtool (`docs/IOS-XTOOL.md`); `ios:xtool:prep` only prepares the files |
 | `WEB_DIR=../color-game npm run sync` | build from a local, unpushed web checkout |
 | `PREVIEW=ios npm run build` | app UI in a desktop browser with a fake Capacitor (`python3 -m http.server -d www`); run `npm run build` again before syncing |
-| `npm run assets` | regenerate all icons and splash screens from `web/icons/favicon.svg` |
+| `npm run assets` | regenerate all icons and splash screens from the mark drawn in `scripts/make-assets.mjs` |
 
 Update the game: `git submodule update --remote web && git add web && git commit`.
 
@@ -29,7 +29,7 @@ Update the game: `git submodule update --remote web && git add web && git commit
 
 - `web/` — the game (submodule, public repo)
 - `scripts/build-web.mjs` — the copy step (no bundler); ships `index.html`, `css/`, `js/`, `lang/`, `fonts/`, `icons/` only
-- `scripts/make-assets.mjs` — renders `web/icons/favicon.svg` into `assets/` (icon, adaptive layers, light/dark splash) for `capacitor-assets`
+- `scripts/make-assets.mjs` — draws the app icon (Slate's icon style: a 3×3 board of hollow grey tiles, one teal tile with a halo) into `assets/` (icon, adaptive layers, light/dark splash) for `capacitor-assets`. The website keeps its own favicon
 - `scripts/preview-stub.js` — fake Capacitor for `PREVIEW` builds
 - `native/bridge.js` — storage (Preferences, `window.ColorStorage`), haptics (`window.ColorNative`), pause on background, Android back button, status bar, splash
 - `native/ui.js` — app-only markup hooks: top/bottom bars, home stats, Level header, hint chip, game-over details, Settings (iOS sheet / Android page) and pickers
@@ -38,9 +38,9 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - `native/updates.js` — in-app updates on Android (Settings › Updates), ported from slate-app: checks the latest GitHub release, offers its `colorgame-*.apk` if newer and GitHub published its SHA-256; `npm test` checks the rules (`scripts/test-update.mjs`)
 - `android/app/src/main/java/com/egenesio/colorgame/ApkInstallerPlugin.java` — downloads the APK, checks the SHA-256, hands it to the system installer (`REQUEST_INSTALL_PACKAGES`)
 - `native/colorblind.js` — Settings › Colorblind mode: recolours each board so the odd tile differs only in lightness (OKLab), same difficulty curve as the game
-- `native/app.css` — app-only CSS (iOS + Android look, no selection/callout/overscroll, safe areas), scoped to `html[data-platform="ios|android"]`
+- `native/app.css` — app-only CSS (Slate's look: its backgrounds, teal accent, radii and glass; iOS + Android patterns, no selection/callout/overscroll, safe areas), scoped to `html[data-platform="ios|android"]`
 - `android/app/src/main/java/com/egenesio/colorgame/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
-- `android/app/src/main/res/drawable*/splash_mark.xml` — Android 12+ system splash icon (vector, light/dark); edit by hand if the favicon changes
+- `android/app/src/main/res/drawable*/splash_mark.xml` — Android 12+ system splash icon (vector, light/dark); generated from the same numbers as `make-assets.mjs`; redo it if the mark changes
 - `docs/IOS-TODO.md` — what's needed to build and test on iOS
 - `docs/IOS-XTOOL.md` — testing on an iPhone from Linux with xtool (setup, plan, risks)
 - `ios-xtool/` — SwiftPM wrapper that xtool builds (uses `ios/App/CapApp-SPM`); `scripts/xtool-prep.mjs` fills its git-ignored `Resources/`
@@ -52,7 +52,7 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - Saved values (theme, language, best score) live in Preferences, mirrored to localStorage; existing localStorage is migrated on first launch.
 - Going to the background pauses a running game through the game's own pause path (tiles hidden, time kept).
 - Android back: closes the language menu → pauses a running game → from paused / game over goes to the start screen → exits from the start screen.
-- Saved app-only values: `native:stats` (played, total score), `native:sounds`, `native:haptics`, `native:colorblind`, `native:accent`, `native:kofiLast` / `native:kofiNever` (Ko-fi pop-up), `native:updateCheck` (last update check; checks at most every 6 h on launch/resume, and when Settings opens after an error); Appearance › System clears the saved `theme`.
+- Saved app-only values: `native:stats` (played, total score), `native:sounds`, `native:haptics`, `native:colorblind`, `native:accent` (one of Slate's ten accents, teal by default; 1.1's green/blue/purple/orange/yellow map to sage/periwinkle/violet/apricot/amber), `native:kofiLast` / `native:kofiNever` (Ko-fi pop-up), `native:updateCheck` (last update check; checks at most every 6 h on launch/resume, and when Settings opens after an error); Appearance › System clears the saved `theme`.
 - Ko-fi pop-up: on the game-over screen only, from the 3rd game, at least 5 games apart, 1 in 4 chance; "Don't show this again" turns it off for good.
 - Share (game over) uses `@capacitor/share`.
 - Haptics: light tap on a correct tile, error on a wrong one, ticks in the last 10 s (stronger in the last 3), warning when time runs out, success on a new best.

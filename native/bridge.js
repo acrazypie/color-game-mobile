@@ -26,7 +26,10 @@
     // Preferences has loaded).
     try {
         var accent = window.localStorage.getItem('native:accent');
-        if (accent && accent !== 'green') root.dataset.accent = accent;
+        // accents saved by 1.1 → the nearest of Slate's ten (as in native/ui.js)
+        var old = { green: 'sage', blue: 'periwinkle', purple: 'violet', orange: 'apricot', yellow: 'amber' };
+        accent = old[accent] || accent;
+        if (accent && accent !== 'teal') root.dataset.accent = accent;
     } catch (e) {}
 
     // -----------------------------------------------------------------
@@ -261,9 +264,9 @@
         var dark = root.getAttribute('data-theme') !== 'light';
         if (P.StatusBar) P.StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(function () {});
         // Android only: colour of the strips behind the system bars on older
-        // WebViews (same colours as the page background in css/style.css)
+        // WebViews (same colours as the page background in native/app.css)
         if (P.WindowBackground) {
-            P.WindowBackground.setColor({ color: dark ? '#0a0a0a' : '#fafafa' }).catch(function () {});
+            P.WindowBackground.setColor({ color: dark ? '#1b1b1b' : '#f0eee8' }).catch(function () {});
         }
     }
     new MutationObserver(syncStatusBar).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
