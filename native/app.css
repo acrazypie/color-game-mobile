@@ -646,6 +646,32 @@ html[data-platform="android"] .app-group-note { margin-left: 8px; }
 .app-row__sub { display: none; font-size: 0.85rem; color: var(--mid); }
 .app-row__value { color: var(--mid); }
 .app-row__chev { display: flex; color: var(--dim); }
+/* Settings › Updates: a small text button on the right (Install / Check now) */
+.app-row__action {
+    flex: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.app-row__action[hidden] { display: none; }
+.app-row__action.is-primary { background: var(--accent); color: #0a0a0a; }
+html[data-theme="light"] .app-row__action.is-primary { color: #fff; }
+.app-row[aria-busy="true"] { cursor: progress; }
+.app-gear { position: relative; }
+.app-gear.has-badge::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--bg);
+}
 .app-row__chev svg { width: 18px; height: 18px; }
 
 /* iOS grouped list */

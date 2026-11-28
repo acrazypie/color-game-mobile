@@ -49,6 +49,7 @@
         globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
         eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
         palette: svg('<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.3-4-7.7-9-7.7z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>'),
+        refresh: svg('<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>'),
         heart: svg('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>'),
     };
 
@@ -187,8 +188,10 @@
                     '</div>' +
                     '<h3 class="app-group-label" data-app-i18n="about"></h3>' +
                     '<div class="app-group">' +
+                        (isIOS ? '' : row({ id: 'updates', icon: I.refresh, label: 'updates', sub: true })) +
                         row({ id: 'kofi', icon: I.heart, label: 'support', chevron: true, href: 'https://ko-fi.com/egenesio' }) +
                     '</div>' +
+                    (isIOS ? '' : '<p class="app-group-note" data-app-i18n="updatesNote"></p>') +
                 '</div>' +
             '</section>' +
         '</div>',
@@ -336,6 +339,40 @@
         });
     });
 
+    // --- updates (Android): native/updates.js does the work; this row shows
+    // the status. Tap: install when there is an update, else check now. ---
+    var Upd = window.ColorAppUpdates;
+    var updRow = $('[data-row="updates"]', settings);
+    if (updRow && Upd) {
+        updRow.appendChild(el('<span class="app-row__action"></span>'));
+        updRow.addEventListener('click', function () {
+            var k = Upd.status().kind;
+            if (k === 'available' || k === 'needsPermission') Upd.install();
+            else if (k !== 'checking' && k !== 'installing') Upd.check();
+        });
+        Upd.onChange(renderUpdates);
+    }
+    function renderUpdates() {
+        if (!updRow || !Upd) return;
+        var s = Upd.status();
+        var k = s.kind;
+        var sub = k === 'upToDate' ? t('upToDate', { version: s.version })
+            : k === 'available' ? t('updateAvailable', { version: s.update.version })
+            : k === 'needsPermission' ? t('needsPermission')
+            : k === 'installing' ? t('downloading', { percent: s.total ? Math.round((s.received / s.total) * 100) : 0 })
+            : k === 'error' ? t('updateError', { message: s.message })
+            : t('checking');
+        $('.app-row__sub', updRow).textContent = sub;
+        var action = $('.app-row__action', updRow);
+        action.textContent = k === 'available' || k === 'needsPermission' ? t('install')
+            : k === 'upToDate' || k === 'error' ? t('checkNow') : '';
+        action.classList.toggle('is-primary', k === 'available' || k === 'needsPermission');
+        action.hidden = !action.textContent;
+        updRow.setAttribute('aria-busy', String(k === 'checking' || k === 'installing'));
+        // a dot on the gear while an update waits
+        $('.app-gear', top).classList.toggle('has-badge', k === 'available' || k === 'needsPermission');
+    }
+
     // --- appearance: System follows the phone; Light/Dark are saved ---
     var mq = window.matchMedia('(prefers-color-scheme: light)');
     function appearance() {
@@ -392,6 +429,7 @@
         var name = Str.names[Str.lang()] || Str.lang();
         $('.app-row__value', langRow).textContent = name;
         $('.app-row__sub', langRow).textContent = name;
+        renderUpdates();
     }
 
     // ---------------------------------------------------------------
@@ -552,6 +590,8 @@
     // Buttons
     // ---------------------------------------------------------------
     $('.app-gear', top).addEventListener('click', function () {
+        // Settings shows the update status: check unless it is fresh or busy
+        if (Upd && ['idle', 'error'].indexOf(Upd.status().kind) !== -1) Upd.check();
         renderSettings();
         openSheet(settings);
     });

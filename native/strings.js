@@ -26,6 +26,10 @@
             accent: 'Accent color', green: 'Green', blue: 'Blue', purple: 'Purple', orange: 'Orange', yellow: 'Yellow', teal: 'Teal',
             colorblind: 'Colorblind mode', colorblindNote: 'The odd tile differs only in brightness, never in hue, so you can spot it with any kind of color vision.',
             kofiTitle: 'Enjoying Color Game?', kofiText: "It's free and has no ads. If you like it, you can support it with a coffee on Ko-fi.", notNow: 'Not now', neverAgain: "Don't show this again",
+            updates: 'Updates', upToDate: 'Up to date (v{version})', updateAvailable: 'Version {version} is available', checking: 'Checking for updates…',
+            install: 'Install', downloading: 'Downloading… {percent}%', checkNow: 'Check now', updateError: 'Update failed: {message}',
+            needsPermission: 'Allow installs from Color Game in the settings that just opened, then tap Install again.',
+            updatesNote: 'Updates come from the Color Game releases on GitHub. The download is checked against the published SHA-256 before Android asks you to confirm the install. Your scores and settings are kept.',
         },
         it: {
             settings: 'Impostazioni', game: 'Gioco', look: 'Stile', about: 'Info',
@@ -44,6 +48,10 @@
             accent: 'Colore principale', green: 'Verde', blue: 'Blu', purple: 'Viola', orange: 'Arancione', yellow: 'Giallo', teal: 'Verde acqua',
             colorblind: 'Modalità daltonici', colorblindNote: 'La casella diversa cambia solo in luminosità, mai in tonalità: la trovi con qualsiasi tipo di visione dei colori.',
             kofiTitle: 'Ti piace Color Game?', kofiText: 'È gratis e senza pubblicità. Se ti piace, puoi sostenerlo offrendomi un caffè su Ko-fi.', notNow: 'Non ora', neverAgain: 'Non mostrare più',
+            updates: 'Aggiornamenti', upToDate: 'Aggiornato (v{version})', updateAvailable: 'È disponibile la versione {version}', checking: 'Controllo degli aggiornamenti…',
+            install: 'Installa', downloading: 'Download in corso… {percent}%', checkNow: 'Controlla', updateError: 'Aggiornamento non riuscito: {message}',
+            needsPermission: 'Consenti le installazioni da Color Game nelle impostazioni appena aperte, poi tocca di nuovo Installa.',
+            updatesNote: 'Gli aggiornamenti arrivano dalle release di Color Game su GitHub. Il file scaricato viene verificato con il SHA-256 pubblicato prima che Android ti chieda conferma. Punteggi e impostazioni restano.',
         },
         fr: {
             settings: 'Réglages', game: 'Jeu', look: 'Affichage', about: 'À propos',
@@ -62,6 +70,10 @@
             accent: "Couleur d'accent", green: 'Vert', blue: 'Bleu', purple: 'Violet', orange: 'Orange', yellow: 'Jaune', teal: 'Turquoise',
             colorblind: 'Mode daltonien', colorblindNote: 'La case différente ne change que de luminosité, jamais de teinte : vous la repérez quelle que soit votre vision des couleurs.',
             kofiTitle: 'Vous aimez Color Game ?', kofiText: "Il est gratuit et sans publicité. S'il vous plaît, vous pouvez le soutenir en m'offrant un café sur Ko-fi.", notNow: 'Plus tard', neverAgain: 'Ne plus afficher',
+            updates: 'Mises à jour', upToDate: 'À jour (v{version})', updateAvailable: 'La version {version} est disponible', checking: 'Recherche de mises à jour…',
+            install: 'Installer', downloading: 'Téléchargement… {percent} %', checkNow: 'Vérifier', updateError: 'Échec de la mise à jour : {message}',
+            needsPermission: 'Autorisez les installations depuis Color Game dans les réglages qui viennent de s’ouvrir, puis appuyez de nouveau sur Installer.',
+            updatesNote: 'Les mises à jour viennent des versions de Color Game sur GitHub. Le téléchargement est vérifié avec le SHA-256 publié avant qu’Android vous demande de confirmer. Vos scores et réglages sont conservés.',
         },
         de: {
             settings: 'Einstellungen', game: 'Spiel', look: 'Darstellung', about: 'Info',
@@ -80,6 +92,10 @@
             accent: 'Akzentfarbe', green: 'Grün', blue: 'Blau', purple: 'Lila', orange: 'Orange', yellow: 'Gelb', teal: 'Türkis',
             colorblind: 'Farbenblind-Modus', colorblindNote: 'Das andere Feld unterscheidet sich nur in der Helligkeit, nie im Farbton – so findest du es mit jeder Art von Farbsehen.',
             kofiTitle: 'Gefällt dir Color Game?', kofiText: 'Es ist kostenlos und werbefrei. Wenn es dir gefällt, kannst du es mit einem Kaffee auf Ko-fi unterstützen.', notNow: 'Nicht jetzt', neverAgain: 'Nicht mehr anzeigen',
+            updates: 'Updates', upToDate: 'Aktuell (v{version})', updateAvailable: 'Version {version} ist verfügbar', checking: 'Suche nach Updates…',
+            install: 'Installieren', downloading: 'Wird geladen… {percent} %', checkNow: 'Jetzt prüfen', updateError: 'Update fehlgeschlagen: {message}',
+            needsPermission: 'Erlaube Installationen von Color Game in den gerade geöffneten Einstellungen und tippe dann erneut auf Installieren.',
+            updatesNote: 'Updates kommen aus den Color-Game-Releases auf GitHub. Der Download wird mit der veröffentlichten SHA-256 geprüft, bevor Android dich um Bestätigung bittet. Punkte und Einstellungen bleiben erhalten.',
         },
         es: {
             settings: 'Ajustes', game: 'Juego', look: 'Aspecto', about: 'Acerca de',
@@ -98,6 +114,10 @@
             accent: 'Color de acento', green: 'Verde', blue: 'Azul', purple: 'Morado', orange: 'Naranja', yellow: 'Amarillo', teal: 'Turquesa',
             colorblind: 'Modo daltónico', colorblindNote: 'La casilla distinta solo cambia de brillo, nunca de tono: la encuentras con cualquier tipo de visión del color.',
             kofiTitle: '¿Te gusta Color Game?', kofiText: 'Es gratis y sin anuncios. Si te gusta, puedes apoyarlo invitándome a un café en Ko-fi.', notNow: 'Ahora no', neverAgain: 'No volver a mostrar',
+            updates: 'Actualizaciones', upToDate: 'Al día (v{version})', updateAvailable: 'Está disponible la versión {version}', checking: 'Buscando actualizaciones…',
+            install: 'Instalar', downloading: 'Descargando… {percent}%', checkNow: 'Comprobar', updateError: 'La actualización falló: {message}',
+            needsPermission: 'Permite las instalaciones desde Color Game en los ajustes que se acaban de abrir y vuelve a tocar Instalar.',
+            updatesNote: 'Las actualizaciones vienen de las versiones de Color Game en GitHub. La descarga se comprueba con el SHA-256 publicado antes de que Android pida confirmación. Tus puntuaciones y ajustes se conservan.',
         },
         ja: {
             settings: '設定', game: 'ゲーム', look: '表示', about: '情報',
@@ -116,6 +136,10 @@
             accent: 'アクセントカラー', green: 'グリーン', blue: 'ブルー', purple: 'パープル', orange: 'オレンジ', yellow: 'イエロー', teal: 'ティール',
             colorblind: '色覚サポート', colorblindNote: '違うタイルは明るさだけが異なり、色合いは変わりません。どんな色覚でも見つけられます。',
             kofiTitle: 'Color Gameを楽しんでいますか？', kofiText: '無料で広告もありません。気に入ったら、Ko-fiでコーヒーをおごって応援してください。', notNow: '今はしない', neverAgain: '今後表示しない',
+            updates: 'アップデート', upToDate: '最新です（v{version}）', updateAvailable: 'バージョン {version} が利用できます', checking: 'アップデートを確認中…',
+            install: 'インストール', downloading: 'ダウンロード中… {percent}%', checkNow: '今すぐ確認', updateError: 'アップデートに失敗しました: {message}',
+            needsPermission: '開いた設定でColor Gameからのインストールを許可し、もう一度「インストール」をタップしてください。',
+            updatesNote: 'アップデートはGitHubのColor Gameリリースから配布されます。Androidが確認を求める前に、公開されたSHA-256でダウンロードを検証します。スコアと設定は残ります。',
         },
     };
 
