@@ -27,6 +27,11 @@
                 impact: function (o) { console.log('[haptic] impact', o.style); return ok(); },
                 notification: function (o) { console.log('[haptic] notification', o.type); return ok(); },
             },
+            // Settings › App icon (Android): only logs the icon it would switch to
+            AppIcon: {
+                get: function () { return ok({ name: 'teal' }); },
+                set: function (o) { console.log('[app icon] on leaving the app:', o.name); return ok(); },
+            },
             // in-app updates: pretend to download, never installs anything
             ApkInstaller: {
                 canInstall: function () { return ok({ allowed: true }); },
