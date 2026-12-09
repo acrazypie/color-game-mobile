@@ -1,6 +1,6 @@
 # color-game-app
 
-iOS and Android apps for [color-game](https://github.com/acrazypie/color-game), built with Capacitor.
+iOS and Android apps for [color-game](https://github.com/egenesi0/color-game), built with Capacitor.
 The game itself lives in the `web/` submodule and is never edited from here.
 
 ## Setup
