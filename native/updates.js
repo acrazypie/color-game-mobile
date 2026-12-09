@@ -11,7 +11,7 @@
 (function () {
     'use strict';
 
-    var UPDATE_REPO = 'acrazypie/color-game-mobile';
+    var UPDATE_REPO = 'egenesi0/color-game-mobile';
     var LATEST_RELEASE_URL = 'https://api.github.com/repos/' + UPDATE_REPO + '/releases/latest';
     var APK_NAME = /^colorgame-[\w.-]*\.apk$/;
 
