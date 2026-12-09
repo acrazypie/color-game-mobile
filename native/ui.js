@@ -11,6 +11,8 @@
     var platform = root.dataset.platform;
     if (platform !== 'ios' && platform !== 'android') return;
     var isIOS = platform === 'ios';
+    // Settings › Updates: only the Android GitHub build updates itself (native/updates.js)
+    var hasUpdates = !!window.ColorAppUpdates;
 
     var Str = window.ColorAppStrings;
     var t = Str.t;
@@ -189,10 +191,10 @@
                     '</div>' +
                     '<h3 class="app-group-label" data-app-i18n="about"></h3>' +
                     '<div class="app-group">' +
-                        (isIOS ? '' : row({ id: 'updates', icon: I.refresh, label: 'updates', sub: true })) +
+                        (hasUpdates ? row({ id: 'updates', icon: I.refresh, label: 'updates', sub: true }) : '') +
                         row({ id: 'kofi', icon: I.heart, label: 'support', chevron: true, href: 'https://ko-fi.com/egenesio' }) +
                     '</div>' +
-                    (isIOS ? '' : '<p class="app-group-note" data-app-i18n="updatesNote"></p>') +
+                    (hasUpdates ? '<p class="app-group-note" data-app-i18n="updatesNote"></p>' : '') +
                 '</div>' +
             '</section>' +
         '</div>',

@@ -38,6 +38,5 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- In-app updates: the user confirms each install in system settings (see ApkInstallerPlugin). -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- REQUEST_INSTALL_PACKAGES (in-app updates) is only in the GitHub build: src/github/AndroidManifest.xml -->
 </manifest>
