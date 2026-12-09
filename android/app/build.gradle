@@ -44,6 +44,20 @@ android {
             }
         }
     }
+    // Two Android builds from the same code:
+    //   github: the APK on GitHub releases; updates itself from them (ApkInstallerPlugin,
+    //           REQUEST_INSTALL_PACKAGES, Settings > Updates). Only this one goes in src/github/.
+    //   play:   the AAB for Google Play; no self-update, no install permission (Play policy).
+    // Same applicationId and signing key, so a GitHub APK and a Play install are the same app.
+    flavorDimensions = ["distribution"]
+    productFlavors {
+        github {
+            dimension "distribution"
+        }
+        play {
+            dimension "distribution"
+        }
+    }
     buildTypes {
         release {
             if (hasReleaseSigning) {

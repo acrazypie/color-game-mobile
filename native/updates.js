@@ -1,4 +1,5 @@
-// updates.js — in-app updates on Android (Settings › Updates), ported from
+// updates.js — in-app updates on Android (Settings › Updates), GitHub build
+// only (the Play build has no ApkInstaller plugin). Ported from
 // slate-app (src/update/*). The app asks GitHub for the latest release of this
 // repository, compares its version with the installed one, and offers the APK.
 // The download, its SHA-256 check and the hand-off to Android's installer are
@@ -91,10 +92,16 @@
     };
 
     // -----------------------------------------------------------------
-    // Controller (Android app only)
+    // Controller (Android GitHub build only)
     // -----------------------------------------------------------------
     if (typeof document === 'undefined' || document.documentElement.dataset.platform !== 'android') return;
-    var P = (window.Capacitor && window.Capacitor.Plugins) || {};
+    var C = window.Capacitor || {};
+    var P = C.Plugins || {};
+    // The Play build has no ApkInstaller plugin (Google Play forbids self-updates):
+    // there, no check runs and window.ColorAppUpdates stays undefined, so
+    // native/ui.js leaves out the Updates row.
+    var hasInstaller = typeof C.isPluginAvailable === 'function' ? C.isPluginAvailable('ApkInstaller') : !!P.ApkInstaller;
+    if (!hasInstaller) return;
     var store = window.ColorStorage;
     var LAST_CHECK_KEY = 'native:updateCheck';
     var SIX_HOURS = 6 * 60 * 60 * 1000;

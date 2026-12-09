@@ -41,8 +41,9 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - `native/ui.js` — app-only markup hooks: top/bottom bars, home stats, Level header, hint chip, game-over details, Settings (iOS sheet / Android page) and pickers
 - `native/strings.js` — the app-only strings in the game's 6 languages (follows `<html lang>`; the web repo's lang files stay untouched)
 - `native/sounds.js` — synthesised sounds (Web Audio, no files), Settings › Sounds
-- `native/updates.js` — in-app updates on Android (Settings › Updates), ported from slate-app: checks the latest GitHub release, offers its `colorgame-*.apk` if newer and GitHub published its SHA-256; `npm test` checks the rules (`scripts/test-update.mjs`)
-- `android/app/src/main/java/com/egenesio/colorgame/ApkInstallerPlugin.java` — downloads the APK, checks the SHA-256, hands it to the system installer (`REQUEST_INSTALL_PACKAGES`)
+- `native/updates.js` — in-app updates on Android, GitHub build only (Settings › Updates; the row is left out when the `ApkInstaller` plugin is missing), ported from slate-app: checks the latest GitHub release, offers its `colorgame-*.apk` if newer and GitHub published its SHA-256; `npm test` checks the rules (`scripts/test-update.mjs`)
+- `android/app/src/github/` — GitHub build only: `ApkInstallerPlugin.java` (downloads the APK, checks the SHA-256, hands it to the system installer) and the `REQUEST_INSTALL_PACKAGES` permission
+- `android/app/src/play/` — Play build only: `FlavorPlugins.java` without the installer, so the AAB has no self-update and no install permission (Google Play policy)
 - `native/colorblind.js` — Settings › Colorblind mode: recolours each board so the odd tile differs only in lightness (OKLab), same difficulty curve as the game
 - `native/app.css` — app-only CSS (Slate's look: its backgrounds, teal accent, radii and glass; iOS + Android patterns, no selection/callout/overscroll, safe areas), scoped to `html[data-platform="ios|android"]`
 - `android/app/src/main/java/com/egenesio/colorgame/WindowBackgroundPlugin.java` — paints the window behind the system bars on WebView < 140
@@ -65,6 +66,15 @@ Update the game: `git submodule update --remote web && git add web && git commit
 
 ## Releasing Android
 
+Two flavors in `android/app/build.gradle`, same app id and signing key:
+
+| Flavor | Output | Self-update |
+|---|---|---|
+| `github` | signed APK on GitHub releases | yes, from those releases (Settings › Updates) |
+| `play` | signed AAB for Google Play | no: Play forbids updates from outside the store, and the build has no `REQUEST_INSTALL_PACKAGES` |
+
+In Android Studio pick the variant in Build › Select Build Variant; with the CLI, `npx cap run android --flavor github` (or `play`).
+
 One-time setup (yours, never in the repo): create a **separate** upload key for this app,
 e.g. `keytool -genkeypair -keystore ~/keys/colorgame-upload.jks -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000`,
 then add the repo secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 ~/keys/colorgame-upload.jks`),
@@ -72,14 +82,14 @@ then add the repo secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 ~/keys/colorgam
 
 1. Bump `versionCode` / `versionName` in `android/app/build.gradle`.
 2. Commit, then `git tag v1.0 && git push origin main v1.0`.
-3. The Release workflow signs with the upload key, checks that `versionName` matches the tag, and publishes `colorgame-v1.0` with the APK, the AAB and checksums. Upload the AAB to Play Console.
+3. The Release workflow signs with the upload key, checks that `versionName` matches the tag and that only the APK asks for `REQUEST_INSTALL_PACKAGES`, and publishes `colorgame-v1.0` with the APK, the AAB and checksums. Upload the AAB to Play Console.
 
-Local signed build: copy `android/keystore.properties.example` to `android/keystore.properties` (git-ignored), fill in the password, then `cd android && ./gradlew assembleRelease bundleRelease`.
+Local signed build: copy `android/keystore.properties.example` to `android/keystore.properties` (git-ignored), fill in the password, then `cd android && ./gradlew assembleGithubRelease bundlePlayRelease`.
 
 ## Android without Android Studio
 
 ```bash
-cd android && ./gradlew assembleDebug    # needs ANDROID_HOME or android/local.properties
+cd android && ./gradlew assembleGithubDebug    # or assemblePlayDebug; needs ANDROID_HOME or android/local.properties
 ~/Android/Sdk/emulator/emulator -avd sudoku_api36 -gpu host   # -gpu host: default GPU mode crashes on Wayland
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/github/debug/app-github-debug.apk
 ```

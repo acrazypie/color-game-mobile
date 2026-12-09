@@ -1,7 +1,8 @@
 name: Release
 
-# Push a tag like v1.2 → signed APK (sideloading) + AAB (Play Store) attached
-# to a GitHub release named colorgame-v1.2.
+# Push a tag like v1.2 → signed APK (github flavor: sideloading, updates itself
+# from these releases) + AAB (play flavor: Google Play, no self-update and no
+# REQUEST_INSTALL_PACKAGES) attached to a GitHub release named colorgame-v1.2.
 # Needs the repo secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 # ANDROID_KEY_ALIAS (and ANDROID_KEY_PASSWORD only if it differs from the
 # store password). The app's versionName must match the tag (v1.2 → "1.2").
@@ -61,13 +62,14 @@ jobs:
         run: |
           export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
           echo "$KS" | base64 -d > "$ANDROID_KEYSTORE_FILE"
-          ./gradlew assembleRelease bundleRelease
+          ./gradlew assembleGithubRelease bundlePlayRelease
           rm -f "$ANDROID_KEYSTORE_FILE"
 
-      - name: Check signature and version
+      - name: Check signature, version and permissions
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          APK=android/app/build/outputs/apk/release/app-release.apk
+          APK=android/app/build/outputs/apk/github/release/app-github-release.apk
+          AAB=android/app/build/outputs/bundle/playRelease/app-play-release.aab
           "$BT/apksigner" verify --print-certs "$APK" | grep "certificate DN"
           VERSION=$("$BT/aapt2" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
           echo "versionName=$VERSION tag=$TAG"
@@ -75,9 +77,18 @@ jobs:
             echo "::error::versionName $VERSION does not match tag $TAG (bump android/app/build.gradle)"
             exit 1
           fi
+          # the GitHub APK must be able to update itself, the Play AAB must not (Play policy)
+          if ! "$BT/aapt2" dump permissions "$APK" | grep -q REQUEST_INSTALL_PACKAGES; then
+            echo "::error::the GitHub APK is missing REQUEST_INSTALL_PACKAGES (in-app updates)"
+            exit 1
+          fi
+          if unzip -p "$AAB" base/manifest/AndroidManifest.xml | grep -aq REQUEST_INSTALL_PACKAGES; then
+            echo "::error::the Play AAB asks for REQUEST_INSTALL_PACKAGES"
+            exit 1
+          fi
           mkdir -p dist
           cp "$APK" "dist/colorgame-$TAG.apk"
-          cp android/app/build/outputs/bundle/release/app-release.aab "dist/colorgame-$TAG.aab"
+          cp "$AAB" "dist/colorgame-$TAG.aab"
           (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Publish GitHub release
