@@ -13,6 +13,9 @@
     var isIOS = platform === 'ios';
     // Settings › Updates: only the Android GitHub build updates itself (native/updates.js)
     var hasUpdates = !!window.ColorAppUpdates;
+    // Settings › App icon in the accent colour: Android only (AppIconPlugin)
+    var C = window.Capacitor || {};
+    var hasAppIcon = !isIOS && (typeof C.isPluginAvailable === 'function' ? C.isPluginAvailable('AppIcon') : !!(C.Plugins && C.Plugins.AppIcon));
 
     var Str = window.ColorAppStrings;
     var t = Str.t;
@@ -52,6 +55,7 @@
         eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
         palette: svg('<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.3-4-7.7-9-7.7z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>'),
         refresh: svg('<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>'),
+        grid: svg('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'),
         heart: svg('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>'),
     };
 
@@ -187,8 +191,10 @@
                         row({ id: 'appearance', icon: I.moon, label: isIOS ? 'appearance' : 'theme', sub: true, value: true, chevron: true }) +
                         row({ id: 'accent', icon: I.palette, label: 'accent', sub: true, value: true, static: true }) +
                         '<div class="app-swatches" role="radiogroup" data-app-label="accent"></div>' +
+                        (hasAppIcon ? row({ id: 'appIcon', icon: I.grid, label: 'appIcon', toggle: true }) : '') +
                         row({ id: 'language', icon: I.globe, label: 'language', sub: true, value: true, chevron: true }) +
                     '</div>' +
+                    (hasAppIcon ? '<p class="app-group-note" data-app-i18n="appIconNote"></p>' : '') +
                     '<h3 class="app-group-label" data-app-i18n="about"></h3>' +
                     '<div class="app-group">' +
                         (hasUpdates ? row({ id: 'updates', icon: I.refresh, label: 'updates', sub: true }) : '') +
@@ -337,10 +343,29 @@
         b.addEventListener('click', function () {
             store.setItem(ACCENT_KEY, a[0]);
             applyAccent();
+            syncAppIcon();
             renderSettings();
         });
         swatches.appendChild(b);
     });
+
+    // --- app icon (Android): off by default; when on, the launcher icon takes
+    // the accent (AppIconPlugin switches activity-aliases when the app goes to
+    // the background). Off puts the teal icon back. ---
+    var APP_ICON_KEY = 'native:appIcon';
+    function appIconOn() { return store.getItem(APP_ICON_KEY) === '1'; }
+    function syncAppIcon() {
+        if (!hasAppIcon || !P.AppIcon) return;
+        P.AppIcon.set({ name: appIconOn() ? accent() : 'teal' }).catch(function () {});
+    }
+    if (hasAppIcon) {
+        $('[data-row="appIcon"]', settings).addEventListener('click', function () {
+            var on = !appIconOn();
+            store.setItem(APP_ICON_KEY, on ? '1' : '0');
+            setSwitch('appIcon', on);
+            syncAppIcon();
+        });
+    }
 
     // --- updates (Android): native/updates.js does the work; this row shows
     // the status. Tap: install when there is an update, else check now. ---
@@ -420,6 +445,7 @@
         setSwitch('sounds', window.ColorAppSounds && window.ColorAppSounds.enabled());
         setSwitch('haptics', window.ColorNative && window.ColorNative.hapticsEnabled());
         setSwitch('colorblind', window.ColorAppColorblind && window.ColorAppColorblind.enabled());
+        if (hasAppIcon) setSwitch('appIcon', appIconOn());
         var accRow = $('[data-row="accent"]', settings);
         var acc = accent();
         $('.app-row__value', accRow).textContent = t(acc);
@@ -641,6 +667,6 @@
     syncScreen();
     renderRing();
     syncPaused();
-    if (store && store.ready) store.ready.then(function () { applyAccent(); renderHome(); renderSettings(); });
+    if (store && store.ready) store.ready.then(function () { applyAccent(); syncAppIcon(); renderHome(); renderSettings(); });
     else renderHome();
 })();
